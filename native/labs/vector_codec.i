@@ -44,7 +44,8 @@ def __getitem__(self, key):
 def __setitem__(self, key, value):
     if isinstance(key, slice):
         data = bytearray(self)
-        data[key] = value
+        # Assign each element, including when the source exports a multi-byte buffer.
+        data[key] = (element for element in value)
         self.swap(ByteVector(data))
     else:
         $action(self, key, value)

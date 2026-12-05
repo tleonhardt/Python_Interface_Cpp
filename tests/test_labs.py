@@ -2,6 +2,7 @@ import math
 import sys
 import weakref
 import zlib
+from array import array
 from importlib import import_module
 
 import pytest
@@ -148,6 +149,18 @@ def test_byte_vector_slice_edits_follow_python():
     with pytest.raises(ValueError):
         _ = vector[::0]
     assert list(vector) == [10, 30]
+
+
+def test_byte_vector_slice_assigns_multibyte_buffer_elements():
+    from native_examples.vector_codec import ByteVector
+
+    vector = ByteVector([42])
+    vector[:] = array("H", [1, 2])
+    assert list(vector) == [1, 2]
+
+    with pytest.raises(ValueError):
+        vector[:] = array("H", [3, 256])
+    assert list(vector) == [1, 2]
 
 
 def test_byte_vector_rejects_impossible_capacity():
