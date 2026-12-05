@@ -3,12 +3,47 @@
 #include "vector_codec.hpp"
 %}
 
+// Python's sequence iterator calls checked integer indexing on each step.
+#define SWIG_NO_EXPORT_ITERATOR_METHODS
 %include <std_vector.i>
 %include <exception.i>
 // Python indexing and pop() check bounds before accessing an element.
 %ignore std::vector<unsigned char>::front;
 %ignore std::vector<unsigned char>::back;
 %ignore std::vector<unsigned char>::pop_back;
+%ignore std::vector<unsigned char>::get_allocator;
+
+// Keep the native integer overloads. Handle slices with Python's bounds and step rules.
+%ignore std::vector<unsigned char>::__getitem__(SWIGPY_SLICEOBJECT *);
+%ignore std::vector<unsigned char>::__setitem__(SWIGPY_SLICEOBJECT *);
+%ignore std::vector<unsigned char>::__setitem__(
+    SWIGPY_SLICEOBJECT *, const std::vector<unsigned char, std::allocator<unsigned char> >&);
+%ignore std::vector<unsigned char>::__delitem__(SWIGPY_SLICEOBJECT *);
+
+%feature("shadow") std::vector<unsigned char>::__getitem__ %{
+def __getitem__(self, key):
+    if isinstance(key, slice):
+        return ByteVector(bytes(self[i] for i in range(*key.indices(len(self)))))
+    return $action(self, key)
+%}
+%feature("shadow") std::vector<unsigned char>::__setitem__ %{
+def __setitem__(self, key, value):
+    if isinstance(key, slice):
+        data = bytearray(self)
+        data[key] = value
+        self.swap(ByteVector(data))
+    else:
+        $action(self, key, value)
+%}
+%feature("shadow") std::vector<unsigned char>::__delitem__ %{
+def __delitem__(self, key):
+    if isinstance(key, slice):
+        data = bytearray(self)
+        del data[key]
+        self.swap(ByteVector(data))
+    else:
+        $action(self, key)
+%}
 
 %exception {
     try {

@@ -86,14 +86,14 @@ assert restored == bytes([0, 127, 255, 42])
 Read the `%template(ByteVector)` declaration and the compression signature together.
 The C++ function borrows its input by const reference and returns its output by value.
 The output typemap copies the contiguous result directly into a Python `bytes` object.
-Use indexing or `pop()` on a `ByteVector` for checked access.
+Iteration uses checked integer indexing, and slices return independent byte vectors.
 [SWIG interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.i) · [C++ implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.cpp)
 
 **Try it.** Change the final element in `samples`, compress it again and decompress
 with the Cython binding from lab 2. Predict the last byte before inspecting it.
 
 ```sh
-uv run --locked pytest tests/test_labs.py -k vector_codec
+uv run --locked pytest tests/test_labs.py -k "vector_codec or byte_vector"
 ```
 
 ## 4. Call a Python logger from C++

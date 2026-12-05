@@ -74,6 +74,74 @@ def test_byte_vector_uses_checked_element_access():
     assert vector.pop() == 42
 
 
+def test_byte_vector_keeps_native_iterators_and_allocator_private():
+    from native_examples.vector_codec import ByteVector
+
+    native_methods = {
+        "iterator",
+        "begin",
+        "end",
+        "rbegin",
+        "rend",
+        "erase",
+        "insert",
+        "get_allocator",
+    }
+    assert native_methods.isdisjoint(dir(ByteVector))
+
+
+@pytest.mark.parametrize(
+    "key", [slice(3, None), slice(30, None), slice(-30, 2), slice(None, None, -1)]
+)
+def test_byte_vector_slice_matches_python(key):
+    from native_examples.vector_codec import ByteVector
+
+    data = [1, 2, 3]
+    result = ByteVector(data)[key]
+    assert isinstance(result, ByteVector)
+    assert list(result) == data[key]
+
+
+def test_byte_vector_iteration_uses_checked_indices():
+    from native_examples.vector_codec import ByteVector
+
+    indices = []
+
+    class TracedVector(ByteVector):
+        def __getitem__(self, key):
+            indices.append(key)
+            return super().__getitem__(key)
+
+    vector = TracedVector([1, 2, 3])
+    iterator = iter(vector)
+    assert next(iterator) == 1
+    assert indices == [0]
+    vector.clear()
+    assert list(iterator) == []
+
+
+def test_byte_vector_slice_edits_follow_python():
+    from native_examples.vector_codec import ByteVector
+
+    vector = ByteVector([10, 20, 30])
+    suffix = vector[1:]
+    suffix[0] = 40
+    assert list(vector) == [10, 20, 30]
+
+    vector[100:] = [40]
+    del vector[4:]
+    assert list(vector) == [10, 20, 30, 40]
+    vector[::-2] = [41, 21]
+    assert list(vector) == [10, 21, 30, 41]
+    del vector[::-2]
+    assert list(vector) == [10, 30]
+    with pytest.raises(ValueError):
+        vector[::2] = [1, 2]
+    with pytest.raises(ValueError):
+        _ = vector[::0]
+    assert list(vector) == [10, 30]
+
+
 def test_byte_vector_rejects_impossible_capacity():
     from native_examples.vector_codec import ByteVector
 
