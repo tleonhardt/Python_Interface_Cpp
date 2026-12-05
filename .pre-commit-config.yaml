@@ -1,0 +1,19 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        language: system
+        entry: uv run --locked --no-sync ruff check
+        types: [python]
+      - id: ruff-format
+        name: Ruff format
+        language: system
+        entry: uv run --locked --no-sync ruff format --check
+        types: [python]
+      - id: rustfmt
+        name: Rust format
+        language: system
+        entry: cargo fmt --manifest-path rust/Cargo.toml -- --check
+        types: [rust]
+        pass_filenames: false

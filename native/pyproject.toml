@@ -1,0 +1,33 @@
+[build-system]
+requires = [
+    "scikit-build-core==1.1.2",
+    "cython==3.3.2",
+    "nanobind==3.1.0",
+    "pybind11==3.1.0",
+    "swig==4.5.1",
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "native-examples"
+version = "0.1.0"
+description = "Runnable examples of Python interfaces to C and C++"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["cffi==2.1.1"]
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["src/native_examples"]
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "CMakeLists.txt" },
+    { file = "labs.cmake" },
+    { file = "bindings/**/*" },
+    { file = "core/**/*" },
+    { file = "labs/**/*" },
+    { file = "src/native_examples/*.py" },
+]

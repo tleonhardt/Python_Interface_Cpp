@@ -1,0 +1,92 @@
+import math
+import weakref
+import zlib
+from importlib import import_module
+
+import pytest
+
+PAYLOADS = [
+    pytest.param(b"", id="empty"),
+    pytest.param(bytes(range(256)), id="binary"),
+    pytest.param(b"A\x00" * 10_000, id="repetitive"),
+]
+
+
+def test_integration_uses_left_endpoints():
+    from native_examples.integration import integrate_cos
+
+    assert integrate_cos(0, math.pi, 2) == pytest.approx(math.pi / 2)
+    assert integrate_cos(0, math.pi / 2, 10_000) == pytest.approx(1, abs=0.0001)
+    assert integrate_cos(math.pi / 2, 0, 10_000) == pytest.approx(-1, abs=0.0001)
+
+
+@pytest.mark.parametrize("count", [0, -1])
+def test_integration_rejects_nonpositive_counts(count):
+    from native_examples.integration import integrate_cos
+
+    with pytest.raises(ValueError):
+        integrate_cos(0, 1, count)
+
+
+@pytest.mark.parametrize("data", PAYLOADS)
+def test_buffer_codec_uses_zlib_format(data):
+    from native_examples import buffer_codec
+
+    packed = buffer_codec.compress(memoryview(bytearray(data)))
+    assert isinstance(packed, bytes)
+    assert zlib.decompress(packed) == data
+    assert buffer_codec.decompress(zlib.compress(data), len(data)) == data
+
+
+@pytest.mark.parametrize("data", PAYLOADS)
+def test_vector_codec_uses_zlib_format(data):
+    from native_examples import vector_codec
+
+    vector = vector_codec.ByteVector(list(data))
+    assert zlib.decompress(bytes(vector_codec.compress(vector))) == data
+    assert bytes(vector_codec.decompress(list(zlib.compress(data)), len(data))) == data
+
+
+@pytest.mark.parametrize("module_name", ["buffer_codec", "vector_codec"])
+@pytest.mark.parametrize(
+    ("packed", "size"),
+    [
+        pytest.param(b"bad header", 3, id="corrupt"),
+        pytest.param(zlib.compress(b"abc"), 2, id="too-small"),
+        pytest.param(zlib.compress(b"abc"), 4, id="too-large"),
+        pytest.param(zlib.compress(b"x"), 0, id="expected-empty"),
+    ],
+)
+def test_codecs_reject_bad_stream_or_size(module_name, packed, size):
+    codec = import_module(f"native_examples.{module_name}")
+    source = list(packed) if module_name == "vector_codec" else packed
+    with pytest.raises(ValueError):
+        codec.decompress(source, size)
+
+
+def test_callback_dispatches_without_retaining_logger():
+    from native_examples.callbacks import Logger, emit_message
+
+    records = []
+
+    class Recorder(Logger):
+        def log(self, level, message):
+            records.append((level, message))
+
+    recorder = Recorder()
+    ref = weakref.ref(recorder)
+    emit_message(recorder, 30, "temperature Δ")
+    assert records == [(30, "temperature Δ")]
+    del recorder
+    assert ref() is None
+
+
+def test_callback_exception_returns_to_python():
+    from native_examples.callbacks import Logger, emit_message
+
+    class BrokenLogger(Logger):
+        def log(self, level, message):
+            raise LookupError(message)
+
+    with pytest.raises(LookupError, match="offline"):
+        emit_message(BrokenLogger(), 40, "offline")
