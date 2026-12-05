@@ -18,7 +18,7 @@ from native_examples.integration import integrate_cos
 for steps in (10, 100, 1_000):
     estimate = integrate_cos(0, pi / 2, steps)
     print(steps, round(estimate, 6))
-# 10 1.076484
+# 10 1.076483
 # 100 1.007833
 # 1000 1.000785
 ```

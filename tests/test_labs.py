@@ -38,6 +38,13 @@ def test_buffer_codec_uses_zlib_format(data):
     assert buffer_codec.decompress(zlib.compress(data), len(data)) == data
 
 
+def test_buffer_codec_rejects_strided_input():
+    from native_examples import buffer_codec
+
+    with pytest.raises(BufferError):
+        buffer_codec.compress(memoryview(b"abcd")[::2])
+
+
 @pytest.mark.parametrize("data", PAYLOADS)
 def test_vector_codec_uses_zlib_format(data):
     from native_examples import vector_codec
@@ -45,6 +52,14 @@ def test_vector_codec_uses_zlib_format(data):
     vector = vector_codec.ByteVector(list(data))
     assert zlib.decompress(bytes(vector_codec.compress(vector))) == data
     assert bytes(vector_codec.decompress(list(zlib.compress(data)), len(data))) == data
+
+
+@pytest.mark.parametrize("value", [-1, 256])
+def test_vector_codec_rejects_out_of_range_bytes(value):
+    from native_examples import vector_codec
+
+    with pytest.raises(TypeError):
+        vector_codec.compress([value])
 
 
 @pytest.mark.parametrize("module_name", ["buffer_codec", "vector_codec"])
