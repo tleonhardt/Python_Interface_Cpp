@@ -3,7 +3,7 @@ name: Native examples
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [main]
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
           "CMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" >> $env:GITHUB_ENV
           "CMAKE_ARGS=-DVCPKG_TARGET_TRIPLET=x64-windows-static-md" >> $env:GITHUB_ENV
       - name: Build and test the installed examples
-        run: uv run --locked --no-default-groups --group test python -m pytest
+        run: uv run --locked --no-default-groups --group test pytest
       - name: Smoke-test the benchmark
         run: uv run --locked --no-default-groups --group test python -m comparison.benchmark --calls 100 --repeat 1
 

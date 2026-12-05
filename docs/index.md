@@ -44,6 +44,6 @@ At the Python prompt, compare the two C++ bindings and Rust.
 
 With Make installed, use `make hooks` once to install prek, `make check` to run the hooks across the repository, and `make test` after editing code. The Python and Cargo lockfiles are committed. To test another supported interpreter, set `UV_PYTHON` to the desired version before running Make, or run `uv run --locked --python 3.11 python -m pytest`.
 
-Run `make docs` for a live preview and `make docs-test` for a strict build. GitHub Actions builds the documentation on pull requests and uploads the rendered site as an artifact. A merge to `master` publishes the site through GitHub Pages.
+Run `make docs` for a live preview and `make docs-test` for a strict build. GitHub Actions builds the documentation on pull requests and uploads the rendered site as an artifact. A merge to `main` publishes the site through GitHub Pages.
 
 Continue to the [worked examples and optional exercises](exercises.md).

@@ -25,7 +25,7 @@ for steps in (10, 100, 1_000):
 
 Read the Cython loop. The index uses `Py_ssize_t`, the accumulator and width use
 `double`, and `cos` comes from the C math library. The positive-step check runs
-once before the loop. [Integration source](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/integration.pyx)
+once before the loop. [Integration source](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/integration.pyx)
 
 **Try it.** Reimplement the same loop in Python with `math.cos`. Compare both answers
 for two rectangles on the interval from zero to π, then reverse the bounds. Which
@@ -55,7 +55,7 @@ assert buffer_codec.decompress(packed, len(payload)) == payload
 The declaration `const unsigned char[::1]` gives the wrapper a contiguous input view.
 The compressor allocates the output using `compressBound`. For decompression the caller
 supplies the original size. zlib updates the output length, and the wrapper checks it
-before returning Python bytes. [Buffer binding](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/buffer_codec.pyx) · [zlib utility functions](https://zlib.net/manual.html#Utility)
+before returning Python bytes. [Buffer binding](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/buffer_codec.pyx) · [zlib utility functions](https://zlib.net/manual.html#Utility)
 
 **Try it.** Compress 100,000 copies of the same byte, then decompress with the exact
 size and with an expected size one byte smaller. Which call raises `ValueError`?
@@ -77,16 +77,17 @@ from native_examples import vector_codec
 
 samples = vector_codec.ByteVector([0, 127, 255])
 samples.append(42)
-packed = bytes(vector_codec.compress(samples))
+packed = vector_codec.compress(samples)
 assert zlib.decompress(packed) == bytes([0, 127, 255, 42])
 restored = vector_codec.decompress(list(packed), len(samples))
-assert list(restored) == [0, 127, 255, 42]
+assert restored == bytes([0, 127, 255, 42])
 ```
 
 Read the `%template(ByteVector)` declaration and the compression signature together.
 The C++ function borrows its input by const reference and returns its output by value.
-SWIG handles conversion to a Python sequence at the return boundary.
-[SWIG interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/vector_codec.i) · [C++ implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/vector_codec.cpp)
+The output typemap copies the contiguous result directly into a Python `bytes` object.
+Use indexing or `pop()` on a `ByteVector` for checked access.
+[SWIG interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.i) · [C++ implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.cpp)
 
 **Try it.** Change the final element in `samples`, compress it again and decompress
 with the Cython binding from lab 2. Predict the last byte before inspecting it.
@@ -119,7 +120,7 @@ assert recorder.messages == [(30, "low battery")]
 Python owns the recorder throughout. The C++ function borrows it for one call and
 keeps no pointer afterward. The SWIG interface enables directors for `Logger` and
 returns any exception from the Python override to the original caller.
-[Logger and dispatch function](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/callbacks.hpp) · [Director interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/native/labs/callbacks.i) · [SWIG director exceptions](https://www.swig.org/Doc4.5/Python.html#Python_director_exception_unrolling)
+[Logger and dispatch function](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.hpp) · [Director interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.i) · [SWIG director exceptions](https://www.swig.org/Doc4.5/Python.html#Python_director_exception_unrolling)
 
 **Try it.** Add a Python subclass whose `log` raises `LookupError(message)`. Call
 `emit_message` with it and catch the exception in Python. Trace the path from the
@@ -131,4 +132,4 @@ uv run --locked pytest tests/test_labs.py -k callback
 
 The full lab test file includes standard-library interoperability, invalid output
 sizes, empty streams, callback exceptions and object lifetimes.
-[Lab tests](https://github.com/tleonhardt/Python_Interface_Cpp/blob/master/tests/test_labs.py)
+[Lab tests](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/tests/test_labs.py)

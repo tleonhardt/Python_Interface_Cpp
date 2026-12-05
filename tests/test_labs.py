@@ -1,4 +1,5 @@
 import math
+import sys
 import weakref
 import zlib
 from importlib import import_module
@@ -50,8 +51,36 @@ def test_vector_codec_uses_zlib_format(data):
     from native_examples import vector_codec
 
     vector = vector_codec.ByteVector(list(data))
-    assert zlib.decompress(bytes(vector_codec.compress(vector))) == data
-    assert bytes(vector_codec.decompress(list(zlib.compress(data)), len(data))) == data
+    packed = vector_codec.compress(vector)
+    restored = vector_codec.decompress(list(zlib.compress(data)), len(data))
+    assert isinstance(packed, bytes)
+    assert isinstance(restored, bytes)
+    assert zlib.decompress(packed) == data
+    assert restored == data
+
+
+def test_byte_vector_uses_checked_element_access():
+    from native_examples.vector_codec import ByteVector
+
+    vector = ByteVector()
+    for unchecked_method in ("front", "back", "pop_back"):
+        assert not hasattr(vector, unchecked_method)
+    with pytest.raises(IndexError):
+        _ = vector[0]
+    with pytest.raises(IndexError):
+        vector.pop()
+    vector.append(42)
+    assert vector[-1] == 42
+    assert vector.pop() == 42
+
+
+def test_byte_vector_rejects_impossible_capacity():
+    from native_examples.vector_codec import ByteVector
+
+    vector = ByteVector([42])
+    with pytest.raises(OverflowError):
+        vector.reserve(sys.maxsize + 1)
+    assert list(vector) == [42]
 
 
 @pytest.mark.parametrize("value", [-1, 256])
