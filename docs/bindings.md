@@ -1,6 +1,6 @@
 # Compare the bindings
 
-Every module exports `compute_fibonacci(n)`. The workshop counts from `compute_fibonacci(0) == 1` and `compute_fibonacci(1) == 2`. Index 44 gives 1,836,311,903, the last term that fits in a signed 32-bit result. Each implementation checks the index before entering the loop.
+Every module exports `compute_fibonacci(n)`. The workshop counts from `compute_fibonacci(0) == 1` and `compute_fibonacci(1) == 2`. Index 44 gives 1,836,311,903, the last term that fits in a signed 32-bit result. Each implementation checks the index before entering the loop. Use Python integers from 0 through 44 for comparisons. Argument conversion is part of each binding: for example, Cython converts `1.5` to the C integer 1, while the other examples reject that float. Very large integers can also fail conversion before reaching the range check.
 
 | Example | How the call reaches native code | What to look for |
 | --- | --- | --- |
