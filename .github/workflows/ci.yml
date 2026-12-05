@@ -43,7 +43,8 @@ jobs:
         run: |
           vcpkg install zlib:x64-windows-static-md --classic
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "ZLIB_ROOT=$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows-static-md" >> $env:GITHUB_ENV
+          "CMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" >> $env:GITHUB_ENV
+          "CMAKE_ARGS=-DVCPKG_TARGET_TRIPLET=x64-windows-static-md" >> $env:GITHUB_ENV
       - name: Build and test the installed examples
         run: uv run --locked --no-default-groups --group test python -m pytest
       - name: Smoke-test the benchmark

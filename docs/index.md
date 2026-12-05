@@ -17,7 +17,8 @@ On Windows, run the following in a Developer PowerShell with vcpkg on your PATH.
 ```powershell
 $env:VCPKG_ROOT = 'C:\src\vcpkg'
 vcpkg install zlib:x64-windows-static-md --classic
-$env:ZLIB_ROOT = "$env:VCPKG_ROOT/installed/x64-windows-static-md"
+$env:CMAKE_TOOLCHAIN_FILE = "$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+$env:CMAKE_ARGS = "-DVCPKG_TARGET_TRIPLET=x64-windows-static-md"
 ```
 
 ## Build and run
