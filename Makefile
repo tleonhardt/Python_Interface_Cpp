@@ -27,7 +27,7 @@ benchmark:
 	uv run --locked python -m comparison.benchmark
 
 docs:
-	uv run --isolated --locked --only-group docs zensical serve
+	uv run --isolated --locked --only-group docs zensical serve -o
 
 docs-test:
 	uv run --isolated --locked --only-group docs zensical build --strict
