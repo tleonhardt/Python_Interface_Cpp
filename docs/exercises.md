@@ -24,7 +24,8 @@ for steps in (10, 100, 1_000):
 ```
 
 Read the Cython loop. The index uses `Py_ssize_t`, the accumulator and width use `double`, and `cos`
-comes from the C math library. The positive-step check runs once before the loop.
+comes from the C math library. The loop releases the GIL while summing each chunk, so other Python
+threads can run. Between chunks it checks for signals, so Ctrl-C can interrupt a long calculation.
 [Integration source](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/integration.pyx)
 
 **Try it.** Reimplement the same loop in Python with `math.cos`. Compare both answers for two

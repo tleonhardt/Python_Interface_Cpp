@@ -9,15 +9,17 @@
 %include <exception.i>
 
 %pythoncode %{
-from collections.abc import Iterable as _Iterable, Sequence as _Sequence
+from collections.abc import Iterable as _Iterable
 %}
 
 // SWIG probes the elements before calling the sequence constructor. Give it a
-// reusable input for generators and other iterable sources that may be single-pass.
+// reusable input even if a sequence subclass overrides iteration.
 %pythonprepend std::vector<unsigned char>::vector %{
-    if len(args) == 1:
+    if len(args) == 1 and not isinstance(args[0], (int, ByteVector)):
         source = args[0]
-        if isinstance(source, _Iterable) and not isinstance(source, (_Sequence, ByteVector)):
+        source_type = type(source)
+        reusable = source_type in (list, tuple, bytes, bytearray, range, memoryview, str)
+        if not reusable and (isinstance(source, _Iterable) or hasattr(source_type, "__getitem__")):
             args = (tuple(source),)
 %}
 

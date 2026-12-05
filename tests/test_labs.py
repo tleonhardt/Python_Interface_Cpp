@@ -1,9 +1,11 @@
 import math
+import subprocess
 import sys
 import weakref
 import zlib
 from array import array
 from importlib import import_module
+from textwrap import dedent
 
 import pytest
 
@@ -18,7 +20,7 @@ def test_integration_uses_left_endpoints():
     from native_examples.integration import integrate_cos
 
     assert integrate_cos(0, math.pi, 2) == pytest.approx(math.pi / 2)
-    assert integrate_cos(0, math.pi / 2, 10_000) == pytest.approx(1, abs=0.0001)
+    assert integrate_cos(0, math.pi / 2, 100_000) == pytest.approx(1, abs=0.00001)
     assert integrate_cos(math.pi / 2, 0, 10_000) == pytest.approx(-1, abs=0.0001)
 
 
@@ -28,6 +30,28 @@ def test_integration_rejects_nonpositive_counts(count):
 
     with pytest.raises(ValueError):
         integrate_cos(0, 1, count)
+
+
+def test_long_integration_can_be_interrupted_by_another_thread():
+    # A regression can hold the GIL indefinitely, so bound the run from another process.
+    script = dedent("""
+        import _thread
+        import sys
+        from threading import Timer
+        from native_examples.integration import integrate_cos
+
+        timer = Timer(0.1, _thread.interrupt_main)
+        timer.start()
+        try:
+            integrate_cos(0, 1, sys.maxsize)
+        except KeyboardInterrupt:
+            pass
+        else:
+            raise AssertionError("integration finished before the interrupt")
+        finally:
+            timer.join()
+    """)
+    subprocess.run([sys.executable, "-c", script], check=True, timeout=10)
 
 
 @pytest.mark.parametrize("data", PAYLOADS)
@@ -66,6 +90,20 @@ def test_byte_vector_constructs_from_iterator():
     assert list(ByteVector(iter([1, 2, 3]))) == [1, 2, 3]
     with pytest.raises(TypeError):
         ByteVector(iter([1, 256]))
+
+
+def test_byte_vector_constructs_from_single_pass_sequence():
+    from native_examples.vector_codec import ByteVector
+
+    class SinglePassList(list):
+        def __init__(self, values):
+            super().__init__(values)
+            self.items = super().__iter__()
+
+        def __iter__(self):
+            return self.items
+
+    assert list(ByteVector(SinglePassList([7, 9]))) == [7, 9]
 
 
 def test_byte_vector_uses_checked_element_access():
