@@ -1,15 +1,15 @@
 # Workshop labs
 
 These four labs have working implementations and tests. From the repository root, run
-`uv run --locked python` to try the Python snippets interactively. After editing a
-`.pyx`, `.i`, or C++ file, exit Python and run the corresponding pytest command. uv
-rebuilds the local package when its native sources change.
+`uv run --locked python` to try the Python snippets interactively. After editing a `.pyx`, `.i`, or
+C++ file, exit Python and run the corresponding pytest command. uv rebuilds the local package when
+its native sources change.
 
 ## 1. Integrate a cosine with Cython
 
-The left-rectangle rule divides an interval into equal widths, samples the function
-at each rectangle's left edge, and sums the areas. The integral of cosine from zero
-to π/2 is exactly one, so you can measure the approximation error directly.
+The left-rectangle rule divides an interval into equal widths, samples the function at each
+rectangle's left edge, and sums the areas. The integral of cosine from zero to π/2 is exactly one,
+so you can measure the approximation error directly.
 
 ```python
 from math import pi
@@ -23,13 +23,13 @@ for steps in (10, 100, 1_000):
 # 1000 1.000785
 ```
 
-Read the Cython loop. The index uses `Py_ssize_t`, the accumulator and width use
-`double`, and `cos` comes from the C math library. The positive-step check runs
-once before the loop. [Integration source](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/integration.pyx)
+Read the Cython loop. The index uses `Py_ssize_t`, the accumulator and width use `double`, and `cos`
+comes from the C math library. The positive-step check runs once before the loop.
+[Integration source](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/integration.pyx)
 
-**Try it.** Reimplement the same loop in Python with `math.cos`. Compare both answers
-for two rectangles on the interval from zero to π, then reverse the bounds. Which
-endpoint does each approximation sample first?
+**Try it.** Reimplement the same loop in Python with `math.cos`. Compare both answers for two
+rectangles on the interval from zero to π, then reverse the bounds. Which endpoint does each
+approximation sample first?
 
 ```sh
 uv run --locked pytest tests/test_labs.py -k integration
@@ -37,9 +37,9 @@ uv run --locked pytest tests/test_labs.py -k integration
 
 ## 2. Pass a Python buffer to zlib with Cython
 
-The buffer binding accepts any one-dimensional, contiguous buffer of unsigned bytes,
-including `bytes` and `bytearray`. A sliced memoryview can select the region to
-compress without copying the input.
+The buffer binding accepts any one-dimensional, contiguous buffer of unsigned bytes, including
+`bytes` and `bytearray`. A sliced memoryview can select the region to compress without copying the
+input.
 
 ```python
 import zlib
@@ -52,14 +52,15 @@ assert zlib.decompress(packed) == payload
 assert buffer_codec.decompress(packed, len(payload)) == payload
 ```
 
-The declaration `const unsigned char[::1]` gives the wrapper a contiguous input view.
-The compressor allocates the output using `compressBound`. For decompression the caller
-supplies the original size. zlib updates the output length, and the wrapper checks it
-before returning Python bytes. [Buffer binding](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/buffer_codec.pyx) · [zlib utility functions](https://zlib.net/manual.html#Utility)
+The declaration `const unsigned char[::1]` gives the wrapper a contiguous input view. The compressor
+allocates the output using `compressBound`. For decompression the caller supplies the original size.
+zlib updates the output length, and the wrapper checks it before returning Python bytes.
+[Buffer binding](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/buffer_codec.pyx)
+· [zlib utility functions](https://zlib.net/manual.html#Utility)
 
-**Try it.** Compress 100,000 copies of the same byte, then decompress with the exact
-size and with an expected size one byte smaller. Which call raises `ValueError`?
-Why would allocating a fixed multiple of the compressed size be unreliable?
+**Try it.** Compress 100,000 copies of the same byte, then decompress with the exact size and with
+an expected size one byte smaller. Which call raises `ValueError`? Why would allocating a fixed
+multiple of the compressed size be unreliable?
 
 ```sh
 uv run --locked pytest tests/test_labs.py -k buffer_codec
@@ -67,9 +68,9 @@ uv run --locked pytest tests/test_labs.py -k buffer_codec
 
 ## 3. Wrap a C++ byte vector with SWIG
 
-This binding uses the same zlib format. SWIG's `std_vector.i` converts a Python
-sequence of integers into a `std::vector<unsigned char>`. The interface also exposes
-the vector class as `ByteVector` so you can build or mutate a C++ container from Python.
+This binding uses the same zlib format. SWIG's `std_vector.i` converts a Python sequence of integers
+into a `std::vector<unsigned char>`. The interface also exposes the vector class as `ByteVector` so
+you can build or mutate a C++ container from Python.
 
 ```python
 import zlib
@@ -83,14 +84,16 @@ restored = vector_codec.decompress(list(packed), len(samples))
 assert restored == bytes([0, 127, 255, 42])
 ```
 
-Read the `%template(ByteVector)` declaration and the compression signature together.
-The C++ function borrows its input by const reference and returns its output by value.
-The output typemap copies the contiguous result directly into a Python `bytes` object.
-Iteration uses checked integer indexing, and slices return independent byte vectors.
-[SWIG interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.i) · [C++ implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.cpp)
+Read the `%template(ByteVector)` declaration and the compression signature together. The C++
+function borrows its input by const reference and returns its output by value. The output typemap
+copies the contiguous result directly into a Python `bytes` object. Iteration uses checked integer
+indexing, and slices return independent byte vectors.
+[SWIG interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.i)
+·
+[C++ implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/vector_codec.cpp)
 
-**Try it.** Change the final element in `samples`, compress it again and decompress
-with the Cython binding from lab 2. Predict the last byte before inspecting it.
+**Try it.** Change the final element in `samples`, compress it again and decompress with the Cython
+binding from lab 2. Predict the last byte before inspecting it.
 
 ```sh
 uv run --locked pytest tests/test_labs.py -k "vector_codec or byte_vector"
@@ -98,8 +101,8 @@ uv run --locked pytest tests/test_labs.py -k "vector_codec or byte_vector"
 
 ## 4. Call a Python logger from C++
 
-A SWIG director routes a C++ virtual method call to an override on a Python subclass.
-Here, `emit_message` takes a `Logger&` and calls its `log` method synchronously.
+A SWIG director routes a C++ virtual method call to an override on a Python subclass. Here,
+`emit_message` takes a `Logger&` and calls its `log` method synchronously.
 
 ```python
 from native_examples.callbacks import Logger, emit_message
@@ -117,19 +120,23 @@ emit_message(recorder, 30, "low battery")
 assert recorder.messages == [(30, "low battery")]
 ```
 
-Python owns the recorder throughout. The C++ function borrows it for one call and
-keeps no pointer afterward. The SWIG interface enables directors for `Logger` and
-returns any exception from the Python override to the original caller.
-[Logger and dispatch function](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.hpp) · [Director interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.i) · [SWIG director exceptions](https://www.swig.org/Doc4.5/Python.html#Python_director_exception_unrolling)
+Python owns the recorder throughout. The C++ function borrows it for one call and keeps no pointer
+afterward. The SWIG interface enables directors for `Logger` and returns any exception from the
+Python override to the original caller.
+[Logger and dispatch function](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.hpp)
+·
+[Director interface](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/native/labs/callbacks.i)
+·
+[SWIG director exceptions](https://www.swig.org/Doc4.5/Python.html#Python_director_exception_unrolling)
 
-**Try it.** Add a Python subclass whose `log` raises `LookupError(message)`. Call
-`emit_message` with it and catch the exception in Python. Trace the path from the
-call site through the C++ function to the override and back.
+**Try it.** Add a Python subclass whose `log` raises `LookupError(message)`. Call `emit_message`
+with it and catch the exception in Python. Trace the path from the call site through the C++
+function to the override and back.
 
 ```sh
 uv run --locked pytest tests/test_labs.py -k callback
 ```
 
-The full lab test file includes standard-library interoperability, invalid output
-sizes, empty streams, callback exceptions and object lifetimes.
+The full lab test file includes standard-library interoperability, invalid output sizes, empty
+streams, callback exceptions and object lifetimes.
 [Lab tests](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/tests/test_labs.py)

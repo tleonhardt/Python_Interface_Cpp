@@ -17,3 +17,9 @@ repos:
         entry: cargo fmt --manifest-path rust/Cargo.toml -- --check
         types: [rust]
         pass_filenames: false
+      - id: prettier
+        name: Format Markdown with Prettier
+        language: node
+        additional_dependencies: [prettier@3.10.2]
+        entry: prettier --write
+        types: [markdown]

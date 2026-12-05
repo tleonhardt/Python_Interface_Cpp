@@ -59,4 +59,5 @@ jobs:
           version: "0.13.13"
       - run: uv lock --check
       - run: uv sync --locked --only-group quality
-      - run: uv run --locked --no-sync prek run --all-files --show-diff-on-failure
+      - name: Run prek checks and Markdown formatting
+        run: uv run --locked --no-sync prek run --all-files --show-diff-on-failure
