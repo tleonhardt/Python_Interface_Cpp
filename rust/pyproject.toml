@@ -6,8 +6,8 @@ build-backend = "maturin"
 name = "rust-fibonacci"
 dynamic = ["version", "description"]
 requires-python = ">=3.11"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND Unicode-3.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
 
 [tool.maturin]
 locked = true
@@ -18,5 +18,6 @@ cache-keys = [
     { file = "Cargo.toml" },
     { file = "Cargo.lock" },
     { file = "LICENSE" },
+    { file = "THIRD_PARTY_NOTICES.txt" },
     { file = "src/**/*.rs" },
 ]
