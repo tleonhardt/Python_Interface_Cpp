@@ -7,6 +7,20 @@
 #define SWIG_NO_EXPORT_ITERATOR_METHODS
 %include <std_vector.i>
 %include <exception.i>
+
+%pythoncode %{
+from collections.abc import Iterable as _Iterable, Sequence as _Sequence
+%}
+
+// SWIG probes the elements before calling the sequence constructor. Give it a
+// reusable input for generators and other iterable sources that may be single-pass.
+%pythonprepend std::vector<unsigned char>::vector %{
+    if len(args) == 1:
+        source = args[0]
+        if isinstance(source, _Iterable) and not isinstance(source, (_Sequence, ByteVector)):
+            args = (tuple(source),)
+%}
+
 // Python indexing and pop() check bounds before accessing an element.
 %ignore std::vector<unsigned char>::front;
 %ignore std::vector<unsigned char>::back;

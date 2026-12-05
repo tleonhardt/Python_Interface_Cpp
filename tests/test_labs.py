@@ -59,6 +59,14 @@ def test_vector_codec_uses_zlib_format(data):
     assert restored == data
 
 
+def test_byte_vector_constructs_from_iterator():
+    from native_examples.vector_codec import ByteVector
+
+    assert list(ByteVector(iter([1, 2, 3]))) == [1, 2, 3]
+    with pytest.raises(TypeError):
+        ByteVector(iter([1, 256]))
+
+
 def test_byte_vector_uses_checked_element_access():
     from native_examples.vector_codec import ByteVector
 
