@@ -9,7 +9,8 @@ Call the same Fibonacci function from Python through [CFFI](https://cffi.readthe
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), a C/C++17 compiler, Rust with
 Cargo, and the zlib development headers. The default interpreter is CPython 3.15. Platform-specific
-instructions are in the [getting-started guide](docs/index.md).
+instructions are in the
+[getting-started guide](https://tleonhardt.github.io/Python_Interface_Cpp/#install-the-toolchain).
 
 ```sh
 uv sync --locked
@@ -47,7 +48,8 @@ samples of one million calls. Speedup is relative to pure Python on the same mac
 | PyO3             |           25.9 |               8.4× |
 
 To generate this table on your machine, run the following from the repository root after setup. See
-the [benchmark guide](docs/benchmark.md) for how the calls are timed and how to change the workload.
+the [benchmark guide](https://tleonhardt.github.io/Python_Interface_Cpp/benchmark/) for how the
+calls are timed and how to change the workload.
 
 ```sh
 uv run --locked python -m comparison.benchmark --markdown -n 20 --calls 1000000 --repeat 9
@@ -59,9 +61,10 @@ uv run --locked python -m comparison.benchmark --markdown -n 20 --calls 1000000 
   declarations and the native functions they call.
 - [Rust extension](rust/) uses PyO3 and maturin. It exposes the same Python function as the C and
   C++ examples.
-- [The guide to the bindings](docs/bindings.md) explains when each approach fits.
-  [Workshop exercises](docs/exercises.md) cover typed loops, buffers, vectors, callbacks, and
-  passing Python sequences to Rust with PyO3.
+- [The guide to the bindings](https://tleonhardt.github.io/Python_Interface_Cpp/bindings/) explains
+  when each approach fits.
+  [Workshop exercises](https://tleonhardt.github.io/Python_Interface_Cpp/exercises/) cover typed
+  loops, buffers, vectors, callbacks, and passing Python sequences to Rust with PyO3.
 
 The original [slides](Interfacing_C_C++_with_Python.pdf) and
 [lab handout](Interfacing_C_C++_with_Python-Exercises.pdf) accompany the
