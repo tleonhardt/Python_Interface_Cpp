@@ -12,15 +12,21 @@
 from collections.abc import Iterable as _Iterable
 %}
 
-// SWIG probes the elements before calling the sequence constructor. Give it a
-// reusable input even if a sequence subclass overrides iteration.
+// SWIG probes a Python iterable during overload resolution. Validate single-pass
+// inputs as they arrive, then pass the native vector to the copy constructor.
 %pythonprepend std::vector<unsigned char>::vector %{
     if len(args) == 1 and not isinstance(args[0], (int, ByteVector)):
         source = args[0]
         source_type = type(source)
         reusable = source_type in (list, tuple, bytes, bytearray, range, memoryview, str)
         if not reusable and (isinstance(source, _Iterable) or hasattr(source_type, "__getitem__")):
-            args = (tuple(source),)
+            validated = ByteVector()
+            for item in source:
+                try:
+                    validated.append(item)
+                except OverflowError as exc:
+                    raise TypeError("ByteVector elements must be integers from 0 to 255") from exc
+            args = (validated,)
 %}
 
 // Python indexing and pop() check bounds before accessing an element.

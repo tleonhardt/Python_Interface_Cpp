@@ -92,6 +92,29 @@ def test_byte_vector_constructs_from_iterator():
         ByteVector(iter([1, 256]))
 
 
+@pytest.mark.parametrize("invalid", [256, -1, 2.5])
+def test_byte_vector_stops_iterator_at_first_invalid_element(invalid):
+    from native_examples.vector_codec import ByteVector
+
+    def values():
+        yield invalid
+        pytest.fail("constructor read past an invalid byte")
+
+    with pytest.raises(TypeError):
+        ByteVector(values())
+
+
+def test_byte_vector_propagates_iterator_error_after_valid_elements():
+    from native_examples.vector_codec import ByteVector
+
+    def values():
+        yield 42
+        raise OverflowError("input stream failed")
+
+    with pytest.raises(OverflowError, match="input stream failed"):
+        ByteVector(values())
+
+
 def test_byte_vector_constructs_from_single_pass_sequence():
     from native_examples.vector_codec import ByteVector
 
