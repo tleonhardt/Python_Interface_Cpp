@@ -328,3 +328,22 @@ def test_callback_exception_returns_to_python():
 
     with pytest.raises(LookupError, match="offline"):
         emit_message(BrokenLogger(), 40, "offline")
+
+
+@pytest.mark.parametrize(
+    ("indices", "expected"), [([], []), ([4, 0, 4, 1], [8, 1, 8, 2]), ((2, 3), [3, 5])]
+)
+def test_rust_fibonacci_batch_preserves_order(indices, expected):
+    from rust_fibonacci import fibonacci_batch
+
+    assert fibonacci_batch(indices) == expected
+
+
+@pytest.mark.parametrize(
+    ("invalid", "error"), [(-1, ValueError), (45, ValueError), (1.5, TypeError)]
+)
+def test_rust_fibonacci_batch_rejects_invalid_elements(invalid, error):
+    from rust_fibonacci import fibonacci_batch
+
+    with pytest.raises(error):
+        fibonacci_batch([0, invalid, 2])

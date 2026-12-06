@@ -60,7 +60,8 @@ uv run --locked python -m comparison.benchmark --markdown -n 20 --calls 1000000 
 - [Rust extension](rust/) uses PyO3 and maturin. It exposes the same Python function as the C and
   C++ examples.
 - [The guide to the bindings](docs/bindings.md) explains when each approach fits.
-  [Workshop exercises](docs/exercises.md) walk through typed loops, buffers, vectors, and callbacks.
+  [Workshop exercises](docs/exercises.md) cover typed loops, buffers, vectors, callbacks, and
+  passing Python sequences to Rust with PyO3.
 
 The original [slides](Interfacing_C_C++_with_Python.pdf) and
 [lab handout](Interfacing_C_C++_with_Python-Exercises.pdf) accompany the

@@ -21,4 +21,10 @@ mod rust_fibonacci {
             _ => Err(PyValueError::new_err("n must be between 0 and 44")),
         }
     }
+
+    /// Return the Fibonacci terms for a sequence of indices, in input order.
+    #[pyfunction]
+    fn fibonacci_batch(indices: Vec<Bound<'_, PyInt>>) -> PyResult<Vec<u32>> {
+        indices.iter().map(compute_fibonacci).collect()
+    }
 }

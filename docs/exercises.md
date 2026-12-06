@@ -1,9 +1,9 @@
 # Workshop labs
 
-These four labs have working implementations and tests. From the repository root, run
-`uv run --locked python` to try the Python snippets interactively. After editing a `.pyx`, `.i`, or
-C++ file, exit Python and run the corresponding pytest command. uv rebuilds the local package when
-its native sources change.
+These five labs have working implementations and tests. From the repository root, run
+`uv run --locked python` to try the Python snippets interactively. After editing Cython, SWIG, C++,
+or Rust source, exit Python and run the corresponding pytest command. uv rebuilds the local package
+when its native sources change.
 
 ## 1. Integrate a cosine with Cython
 
@@ -138,6 +138,37 @@ function to the override and back.
 uv run --locked pytest tests/test_labs.py -k callback
 ```
 
-The full lab test file includes standard-library interoperability, invalid output sizes, empty
-streams, callback exceptions and object lifetimes.
+## 5. Pass a sequence from Python to Rust with PyO3
+
+Suppose a Python caller needs several Fibonacci terms. Use the workshop’s `rust_fibonacci` extension
+to request them in one call. Predict the result for a repeated index and for an empty list, then try
+both.
+
+```python
+from rust_fibonacci import compute_fibonacci, fibonacci_batch
+
+indices = [4, 0, 4, 1]
+assert fibonacci_batch(indices) == [8, 1, 8, 2]
+assert fibonacci_batch(indices) == [compute_fibonacci(i) for i in indices]
+assert fibonacci_batch([]) == []
+```
+
+Find `fibonacci_batch` in `rust/src/lib.rs`. PyO3 collects the input sequence into a Rust `Vec` of
+handles to Python integers. The function maps the existing `compute_fibonacci` over those handles.
+Collecting into `PyResult<Vec<u32>>` propagates a range error from the scalar function. On success,
+PyO3 converts the resulting vector into a Python list.
+[Rust implementation](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/rust/src/lib.rs)
+
+**Try it.** Rewrite the body of `fibonacci_batch` using a `for` loop. Create an empty results
+vector, call `compute_fibonacci` for each index, and use Rust’s `?` operator to propagate an error
+before pushing the term. Return `Ok(results)`. Run the tests below, then compare what happens in
+Python for `[0, 45]` and `[0, 1.5]`. Which input reaches the scalar function’s range check, and
+which fails while PyO3 converts the arguments?
+
+```sh
+uv run --locked pytest tests/test_labs.py -k rust_fibonacci_batch
+```
+
+The lab tests cover empty inputs, conversion errors, interoperability with Python’s standard
+library, callback exceptions and object lifetimes.
 [Lab tests](https://github.com/tleonhardt/Python_Interface_Cpp/blob/main/tests/test_labs.py)
