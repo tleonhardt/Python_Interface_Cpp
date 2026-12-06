@@ -33,7 +33,7 @@ def main() -> None:
         print()
         print("| Implementation | Median ns/call | Speedup vs. Python |")
         print("| --- | ---: | ---: |")
-        row = "| {name} | {ns:.1f} | {speedup:.2f}× |"
+        row = "| {name} | {ns:.1f} | {speedup:.1f}× |"
     else:
         print(f"{'Implementation':<18} {'ns/call':>10} {'speedup':>9}")
         row = "{name:<18} {ns:>10.1f} {speedup:>8.2f}x"

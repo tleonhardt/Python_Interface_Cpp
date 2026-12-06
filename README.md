@@ -37,14 +37,14 @@ samples of one million calls. Speedup is relative to pure Python on the same mac
 
 | Implementation   | Median ns/call | Speedup vs. Python |
 | ---------------- | -------------: | -----------------: |
-| Python           |          219.0 |              1.00× |
-| CFFI (ABI)       |          107.5 |              2.04× |
-| Cython (wrapper) |           21.4 |             10.21× |
-| Cython (typed)   |           21.2 |             10.35× |
-| SWIG             |           30.6 |              7.17× |
-| pybind11         |           39.4 |              5.56× |
-| nanobind         |           23.6 |              9.28× |
-| PyO3             |           25.9 |              8.44× |
+| Python           |          219.0 |               1.0× |
+| CFFI (ABI)       |          107.5 |               2.0× |
+| Cython (wrapper) |           21.4 |              10.2× |
+| Cython (typed)   |           21.2 |              10.4× |
+| SWIG             |           30.6 |               7.2× |
+| pybind11         |           39.4 |               5.6× |
+| nanobind         |           23.6 |               9.3× |
+| PyO3             |           25.9 |               8.4× |
 
 To generate this table on your machine, run the following from the repository root after setup. See
 the [benchmark guide](docs/benchmark.md) for how the calls are timed and how to change the workload.
