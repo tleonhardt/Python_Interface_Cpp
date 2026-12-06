@@ -10,6 +10,19 @@
 
 %pythoncode %{
 from collections.abc import Iterable as _Iterable
+
+
+def _as_byte_vector(source):
+    if isinstance(source, ByteVector):
+        return source
+
+    vector = ByteVector()
+    for item in source:
+        try:
+            vector.append(item)
+        except OverflowError as exc:
+            raise TypeError("ByteVector elements must be integers from 0 to 255") from exc
+    return vector
 %}
 
 // SWIG probes a Python iterable during overload resolution. Validate single-pass
@@ -20,13 +33,7 @@ from collections.abc import Iterable as _Iterable
         source_type = type(source)
         reusable = source_type in (list, tuple, bytes, bytearray, range, memoryview, str)
         if not reusable and (isinstance(source, _Iterable) or hasattr(source_type, "__getitem__")):
-            validated = ByteVector()
-            for item in source:
-                try:
-                    validated.append(item)
-                except OverflowError as exc:
-                    raise TypeError("ByteVector elements must be integers from 0 to 255") from exc
-            args = (validated,)
+            args = (_as_byte_vector(source),)
 %}
 
 // Python indexing and pop() check bounds before accessing an element.
@@ -51,9 +58,10 @@ def __getitem__(self, key):
 %feature("shadow") std::vector<unsigned char>::__setitem__ %{
 def __setitem__(self, key, value):
     if isinstance(key, slice):
+        # The iterable may mutate self or export a multi-byte buffer.
+        replacement = bytes(element for element in value)
         data = bytearray(self)
-        # Assign each element, including when the source exports a multi-byte buffer.
-        data[key] = (element for element in value)
+        data[key] = replacement
         self.swap(ByteVector(data))
     else:
         $action(self, key, value)
@@ -96,4 +104,6 @@ def __delitem__(self, key):
     $result = PyBytes_FromStringAndSize(reinterpret_cast<const char*>(bytes.data()),
                                         static_cast<Py_ssize_t>(bytes.size()));
 }
+%pythonprepend lab::compress %{ data = _as_byte_vector(data) %}
+%pythonprepend lab::decompress %{ data = _as_byte_vector(data) %}
 %include "vector_codec.hpp"

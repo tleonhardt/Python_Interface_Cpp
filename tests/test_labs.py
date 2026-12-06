@@ -84,6 +84,42 @@ def test_vector_codec_uses_zlib_format(data):
     assert restored == data
 
 
+@pytest.mark.parametrize("operation", ["compress", "decompress"])
+def test_vector_codec_reads_single_pass_input_once(operation):
+    from native_examples import vector_codec
+
+    class DrainingList(list):
+        iterations = 0
+
+        def __iter__(self):
+            self.iterations += 1
+            batch = self.copy()
+            self.clear()
+            return iter(batch)
+
+    payload = b"\x01\x02\x03"
+    if operation == "compress":
+        source = DrainingList(payload)
+        packed = vector_codec.compress(source)
+        assert zlib.decompress(packed) == payload
+    else:
+        source = DrainingList(zlib.compress(payload))
+        assert vector_codec.decompress(source, len(payload)) == payload
+    assert source.iterations == 1
+
+
+def test_vector_codec_borrows_existing_byte_vector():
+    from native_examples import vector_codec
+
+    class NativeInput(vector_codec.ByteVector):
+        def __iter__(self):
+            pytest.fail("codec iterated an existing native vector")
+
+    data = b"abc"
+    assert zlib.decompress(vector_codec.compress(NativeInput(data))) == data
+    assert vector_codec.decompress(NativeInput(zlib.compress(data)), len(data)) == data
+
+
 def test_byte_vector_constructs_from_iterator():
     from native_examples.vector_codec import ByteVector
 
@@ -222,6 +258,14 @@ def test_byte_vector_slice_assigns_multibyte_buffer_elements():
     with pytest.raises(ValueError):
         vector[:] = array("H", [3, 256])
     assert list(vector) == [1, 2]
+
+
+def test_byte_vector_slice_preserves_mutations_from_replacement_iterator():
+    from native_examples.vector_codec import ByteVector
+
+    vector = ByteVector([1, 2, 3])
+    vector[:0] = (vector.pop() for _ in range(1))
+    assert list(vector) == [3, 1, 2]
 
 
 def test_byte_vector_rejects_impossible_capacity():
