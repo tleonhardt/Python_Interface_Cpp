@@ -1,0 +1,34 @@
+[project]
+name = "python-native-workshop"
+version = "0.1.0"
+description = "Compare Python bindings to C, C++, and Rust"
+requires-python = ">=3.11"
+dependencies = ["native-examples", "rust-fibonacci"]
+
+[dependency-groups]
+test = ["pytest>=9.2,<10"]
+quality = ["prek>=0.6,<1", "ruff>=0.17.6,<1"]
+docs = ["zensical>=0.1.5,<1"]
+
+[tool.uv]
+package = false
+default-groups = ["test", "quality", "docs"]
+
+[tool.uv.workspace]
+members = ["native", "rust"]
+
+[tool.uv.sources]
+native-examples = { workspace = true }
+rust-fibonacci = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-config --strict-markers"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["build", "site"]
+
+[tool.ruff.lint]
+extend-select = ["I"]

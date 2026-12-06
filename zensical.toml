@@ -1,0 +1,12 @@
+[project]
+site_name = "Python Native Interfaces"
+site_description = "Call C, C++, and Rust from Python and compare the bindings on your machine."
+site_url = "https://tleonhardt.github.io/Python_Interface_Cpp/"
+repo_url = "https://github.com/tleonhardt/Python_Interface_Cpp"
+repo_name = "tleonhardt/Python_Interface_Cpp"
+nav = [
+  { "Start here" = "index.md" },
+  { "Compare the bindings" = "bindings.md" },
+  { "Workshop exercises" = "exercises.md" },
+  { "Measure performance" = "benchmark.md" },
+]

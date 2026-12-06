@@ -1,0 +1,17 @@
+"""Call the packaged shared library using its C ABI."""
+
+from pathlib import Path
+
+from cffi import FFI
+
+ffi = FFI()
+ffi.cdef("int compute_fibonacci(int n);")
+# CMake supplies the platform-specific filename when it builds the package.
+lib = ffi.dlopen(str(Path(__file__).with_name("$<TARGET_FILE_NAME:fibonacci>")))
+
+
+def compute_fibonacci(n: int) -> int:
+    result = lib.compute_fibonacci(n)
+    if result < 0:
+        raise ValueError("n must be between 0 and 44")
+    return result

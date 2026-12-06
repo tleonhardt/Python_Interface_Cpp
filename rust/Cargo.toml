@@ -1,0 +1,13 @@
+[package]
+name = "rust-fibonacci"
+version = "0.1.0"
+description = "A Rust Fibonacci function exposed to Python with PyO3"
+edition = "2024"
+license = "MIT"
+
+[lib]
+name = "rust_fibonacci"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30.1", features = ["abi3-py311"] }
